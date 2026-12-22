@@ -14,6 +14,7 @@ import { nativeBridge } from '../app/nativeBindings.ts';
 import { X } from 'lucide-react';
 
 type ShellState = 'TITLE_MENU' | 'PLAYING';
+const IS_STATIC_MODE = import.meta.env.VITE_STATIC_MODE === 'true';
 
 export default function App() {
   const [shellState, setShellState] = useState<ShellState>('TITLE_MENU');
@@ -135,6 +136,7 @@ export default function App() {
   // Bootstrap Cryptographic Identity & Ledger
   const initIdentityAndLedger = useCallback(
     async (requestedHandle?: string) => {
+      if (IS_STATIC_MODE) return;
       try {
         const authRes = await fetch('/api/auth/identity', {
           method: 'POST',
@@ -175,6 +177,7 @@ export default function App() {
 
   // Connect P2P Mesh WebSocket Relay
   useEffect(() => {
+    if (IS_STATIC_MODE) return;
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/mesh`;
     let socket: WebSocket | null = null;
@@ -250,6 +253,7 @@ export default function App() {
       const clamped = Math.max(0, Math.min(points, Math.floor(stake)));
       setActiveP2PPointBet(clamped);
       nativeBridge.playSfx('chip');
+      if (IS_STATIC_MODE) return;
       try {
         const res = await fetch('/api/ledger/bet-points', {
           method: 'POST',
@@ -303,6 +307,7 @@ export default function App() {
         setActiveP2PPointBet(0);
       }
 
+      if (IS_STATIC_MODE) return;
       try {
         const res = await fetch('/api/ledger/commit', {
           method: 'POST',
@@ -340,6 +345,7 @@ export default function App() {
       hexDump?: string;
     }) => {
       setUploadedRoms((prev) => [rom, ...prev.filter((r) => r.romKey !== rom.romKey)]);
+      if (IS_STATIC_MODE) return;
       try {
         const res = await fetch('/api/emulator/upload-rom', {
           method: 'POST',
